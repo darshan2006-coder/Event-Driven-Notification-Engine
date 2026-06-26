@@ -1,0 +1,43 @@
+{
+  "name": "event-driven-notification-engine",
+  "version": "1.0.0",
+  "description": "Enterprise Event Driven Notification Engine for Financial Services",
+  "main": "backend/src/server.js",
+  "scripts": {
+    "dev": "nodemon backend/src/server.js",
+    "start": "node backend/src/server.js",
+    "test": "jest"
+  },
+  "keywords": [
+    "event-driven",
+    "notifications",
+    "fintech",
+    "rabbitmq",
+    "express"
+  ],
+  "author": "Darshan R",
+  "license": "ISC",
+  "dependencies": {
+    "amqplib": "^2.0.1",
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.2",
+    "handlebars": "^4.7.9",
+    "helmet": "^8.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "moment-timezone": "^0.6.2",
+    "node-cron": "^4.5.0",
+    "nodemailer": "^9.0.1",
+    "pg": "^8.22.0",
+    "redis": "^6.0.1",
+    "sequelize": "^6.37.8",
+    "uuid": "^14.0.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "nodemon": "^3.1.14"
+  }
+}
