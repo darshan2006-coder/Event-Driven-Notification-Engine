@@ -1,23 +1,28 @@
 async function executeWithRetry(task, maxRetries = 3) {
 
-  let attempts = 0;
+  let attempt = 1;
 
-  while (attempts < maxRetries) {
+  while (attempt <= maxRetries) {
+
     try {
-
       return await task();
 
     } catch (error) {
 
-      attempts++;
-
       console.log(
-        `⚠️ Retry ${attempts}/${maxRetries}`
+        `⚠️ Attempt ${attempt}/${maxRetries} failed`
       );
 
-      if (attempts === maxRetries) {
+      if (attempt === maxRetries) {
         throw error;
       }
+
+      attempt++;
+
+      // Wait 2 seconds before retrying
+      await new Promise(resolve =>
+        setTimeout(resolve, 2000)
+      );
     }
   }
 }
