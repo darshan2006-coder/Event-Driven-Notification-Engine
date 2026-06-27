@@ -35,7 +35,13 @@ const UserPreference = sequelize.define("UserPreference", {
   dailyLimit: {
     type: DataTypes.INTEGER,
     defaultValue: 10
-  }
+  },
+
+  dndEnabled: {
+  type: DataTypes.BOOLEAN,
+  defaultValue: false
+}
+
 });
 
 module.exports = UserPreference;

@@ -7,6 +7,7 @@ const {
 
 const isQuietHours = require("../utils/quietHours");
 const { canSendNotification } = require("./frequencyCapService");
+const { canSendUnderDND } = require("./dndService");
 
 async function sendTransactionDebit(userId, amount) {
 
@@ -25,6 +26,18 @@ async function sendTransactionDebit(userId, amount) {
     console.log("🚫 Daily notification limit reached.");
     return;
   }
+
+  // TRAI DND Compliance
+
+  const allowedByDND = canSendUnderDND(
+  "TRANSACTION_DEBIT",
+  preferences.dndEnabled
+);
+
+if (!allowedByDND) {
+  console.log("📵 Blocked due to TRAI DND compliance.");
+  return;
+}
 
   // Quiet Hours Logic
   const criticalEvents = [
