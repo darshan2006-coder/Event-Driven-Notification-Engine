@@ -16,11 +16,16 @@ async function getNotificationStats() {
     where: { status: "PENDING" }
   });
 
+   const retrying = await Notification.count({
+    where: { status: "RETRYING" }
+  });
+
   return {
     total,
     sent,
     failed,
-    pending
+    pending,
+    retrying
   };
 }
 
