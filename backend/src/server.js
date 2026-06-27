@@ -1,13 +1,12 @@
 const app = require("./app");
 const sequelize = require("./config/db");
+require("./models");
+
 const PORT = process.env.PORT || 5000;
 
 
 async function startServer() {
   try {
-    const sequelize = require("./config/db");
-    require("./models");
-    
     await sequelize.authenticate();
     console.log("✅ PostgreSQL Connected");
     

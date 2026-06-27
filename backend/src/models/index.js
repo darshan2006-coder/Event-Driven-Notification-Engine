@@ -5,17 +5,37 @@ const NotificationTemplate = require("./NotificationTemplate");
 const DeliveryLog = require("./DeliveryLog");
 const DeadLetterQueue = require("./DeadLetterQueue");
 
-User.hasOne(UserPreference);
-UserPreference.belongsTo(User);
+// User ↔ Preferences
+User.hasOne(UserPreference, {
+  foreignKey: "UserId"
+});
+UserPreference.belongsTo(User, {
+  foreignKey: "UserId"
+});
 
-User.hasMany(Notification);
-Notification.belongsTo(User);
+// User ↔ Notifications
+User.hasMany(Notification, {
+  foreignKey: "UserId"
+});
+Notification.belongsTo(User, {
+  foreignKey: "UserId"
+});
 
-Notification.hasMany(DeliveryLog);
-DeliveryLog.belongsTo(Notification);
+// Notification ↔ Delivery Logs
+Notification.hasMany(DeliveryLog, {
+  foreignKey: "NotificationId"
+});
+DeliveryLog.belongsTo(Notification, {
+  foreignKey: "NotificationId"
+});
 
-Notification.hasOne(DeadLetterQueue);
-DeadLetterQueue.belongsTo(Notification);
+// Notification ↔ Dead Letter Queue
+Notification.hasOne(DeadLetterQueue, {
+  foreignKey: "NotificationId"
+});
+DeadLetterQueue.belongsTo(Notification, {
+  foreignKey: "NotificationId"
+});
 
 module.exports = {
   User,
