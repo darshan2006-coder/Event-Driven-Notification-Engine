@@ -10,6 +10,14 @@ const {
   processNotification
 } = require("../workers/notificationWorker");
 
+const {
+  publishRetry
+} = require("./retryPublisher");
+
+const {
+  publishDeadLetter
+} = require("./deadLetterPublisher");
+
 async function startSMSConsumer() {
 
   const channel = getChannel();
@@ -37,26 +45,57 @@ async function startSMSConsumer() {
 
       if (!msg) return;
 
+      const data =
+        JSON.parse(msg.content.toString());
+
+      data.retryCount =
+        data.retryCount || 0;
+
       try {
 
-        const data =
-          JSON.parse(msg.content.toString());
-
         console.log("📩 SMS Received:", data);
+
+        // TEMPORARY TEST
+        // Force failure when amount > 1000
+        if (data.amount > 1000) {
+          throw new Error(
+            "Simulated SMS provider failure"
+          );
+        }
 
         await processNotification(data);
 
         channel.ack(msg);
 
+        console.log("✅ SMS processed successfully");
+
       } catch (error) {
 
-        console.error(error);
-
-        channel.nack(
-          msg,
-          false,
-          false
+        console.error(
+          "❌ SMS Error:",
+          error.message
         );
+
+        data.retryCount++;
+
+        if (data.retryCount <= 3) {
+
+          await publishRetry(data);
+
+          console.log(
+            `🔁 Retry ${data.retryCount}/3`
+          );
+
+        } else {
+
+          await publishDeadLetter(data);
+
+          console.log(
+            "☠️ Moved to Dead Letter Queue"
+          );
+        }
+
+        channel.ack(msg);
       }
     }
   );
