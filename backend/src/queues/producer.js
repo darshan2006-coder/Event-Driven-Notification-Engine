@@ -1,27 +1,41 @@
 const { getChannel } = require("./connection");
 
-const QUEUE_NAME = "notifications";
+const {
+  EXCHANGE_NAME,
+  ROUTING_KEYS
+} = require("./constants");
 
 async function publishNotification(data) {
+
   const channel = getChannel();
 
-  console.log("Producer channel exists:", !!channel);
+  // IMPORTANT: Ensure exchange exists
+  await channel.assertExchange(
+    EXCHANGE_NAME,
+    "direct",
+    {
+      durable: true
+    }
+  );
 
-  await channel.assertQueue(QUEUE_NAME, {
-    durable: true
-  });
+  const routingKey = ROUTING_KEYS[data.channel];
 
-  const result = channel.sendToQueue(
-    QUEUE_NAME,
+  console.log("Routing key:", routingKey);
+  console.log("Exchange:", EXCHANGE_NAME);
+  console.log("Payload:", data);
+
+  const result = channel.publish(
+    EXCHANGE_NAME,
+    routingKey,
     Buffer.from(JSON.stringify(data)),
     {
       persistent: true
     }
   );
 
-  console.log("sendToQueue result:", result);
+  console.log("Publish result:", result);
 
-  console.log("📤 Event published:", data.eventType);
+  console.log(`📤 Published to ${routingKey}`);
 }
 
 module.exports = {
