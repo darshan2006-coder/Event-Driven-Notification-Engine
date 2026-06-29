@@ -11,35 +11,49 @@ const { canSendUnderDND } = require("./dndService");
 
 async function sendTransactionDebit(userId, amount) {
 
+  console.log("1️⃣ Starting notification service");
+
   const preferences = await UserPreference.findOne({
     where: { UserId: userId }
   });
 
-  // Frequency capping 
+  if (!preferences) {
+    console.log("❌ User preferences not found");
+    return;
+  }
+
+  console.log("2️⃣ Preferences:", preferences.toJSON());
+
+  /*-- Frequency Capping --*/
 
   const allowed = await canSendNotification(
     userId,
     preferences.dailyLimit
   );
 
+  console.log("3️⃣ Frequency cap passed:", allowed);
+
   if (!allowed) {
     console.log("🚫 Daily notification limit reached.");
     return;
   }
 
-  // TRAI DND Compliance
+  /*-- TRAI DND Compliance --*/
 
   const allowedByDND = canSendUnderDND(
-  "TRANSACTION_DEBIT",
-  preferences.dndEnabled
-);
+    "TRANSACTION_DEBIT",
+    preferences.dndEnabled
+  );
 
-if (!allowedByDND) {
-  console.log("📵 Blocked due to TRAI DND compliance.");
-  return;
-}
+  console.log("4️⃣ DND check passed:", allowedByDND);
 
-  // Quiet Hours Logic
+  if (!allowedByDND) {
+    console.log("📵 Blocked due to TRAI DND compliance.");
+    return;
+  }
+
+  /*-- Quiet Hours Logic --*/
+
   const criticalEvents = [
     "TRANSACTION_DEBIT",
     "OTP_NOTIFICATION",
@@ -57,14 +71,14 @@ if (!allowedByDND) {
     return;
   }
 
-   // SMS preference
-   
-  if (!preferences?.smsEnabled) {
-    console.log("SMS disabled for user");
+  /*-- SMS Preference --*/
+
+  if (!preferences.smsEnabled) {
+    console.log("📵 SMS disabled for user");
     return;
   }
 
-  //  Template
+  /*-- Notification Template --*/
 
   const template = await NotificationTemplate.findOne({
     where: {
@@ -73,13 +87,27 @@ if (!allowedByDND) {
     }
   });
 
-  let message = template.body
+  if (!template) {
+    console.log("❌ Notification template not found");
+    return;
+  }
+
+  console.log("5️⃣ Template loaded");
+
+  const message = template.body
     .replace("{{name}}", "Darshan")
     .replace("{{amount}}", amount);
 
-  // Create notification
+  /*-- Create Notification --*/
 
   const user = await User.findByPk(userId);
+
+  console.log("6️⃣ User found:", !!user);
+
+  if (!user) {
+    console.log("❌ User not found");
+    return;
+  }
 
   const notification = await user.createNotification({
     eventType: "TRANSACTION_DEBIT",
@@ -87,6 +115,8 @@ if (!allowedByDND) {
     status: "SENT",
     retryCount: 0
   });
+
+  console.log("7️⃣ Notification created");
 
   console.log(notification.toJSON());
 
