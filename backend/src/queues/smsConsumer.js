@@ -57,11 +57,11 @@ async function startSMSConsumer() {
 
         // TEMPORARY TEST
         // Force failure when amount > 1000
-        if (data.amount > 1000) {
-          throw new Error(
-            "Simulated SMS provider failure"
-          );
-        }
+        // if (data.amount > 1000) {
+        //   throw new Error(
+        //     "Simulated SMS provider failure"
+        //   );
+        // }
 
         await processNotification(data);
 

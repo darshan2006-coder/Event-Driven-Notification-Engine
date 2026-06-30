@@ -8,6 +8,7 @@ const {
 const isQuietHours = require("../utils/quietHours");
 const { canSendNotification } = require("./frequencyCapService");
 const { canSendUnderDND } = require("./dndService");
+const { getIO } = require("../socket");
 
 async function sendTransactionDebit(userId, amount) {
 
@@ -122,6 +123,26 @@ async function sendTransactionDebit(userId, amount) {
 
   console.log("📩 SMS SENT:");
   console.log(message);
+
+  try {
+
+  const io = getIO();
+
+  io.emit("notification", {
+    type: "TRANSACTION_DEBIT",
+    userId,
+    message,
+    timestamp: new Date()
+  });
+
+  console.log("🔔 Real-time notification emitted");
+
+} catch (error) {
+
+  console.log(
+    "⚠️ Socket server not available"
+  );
+}
 }
 
 module.exports = {
