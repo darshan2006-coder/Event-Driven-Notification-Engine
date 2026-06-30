@@ -33,20 +33,31 @@ async function startServer() {
 
     initializeSocket(io);
 
-    io.on("connection", (socket) => {
+        io.on("connection", (socket) => {
+
+      const userId =
+        socket.handshake.query.userId;
+
+      if (userId) {
+
+        socket.join(`user:${userId}`);
+
+        console.log(
+          `👤 User ${userId} joined room user:${userId}`
+        );
+      }
 
       console.log(
         `🟢 Client Connected: ${socket.id}`
       );
 
-      socket.on(
-        "disconnect",
-        () => {
-          console.log(
-            `🔴 Client Disconnected: ${socket.id}`
-          );
-        }
-      );
+      socket.on("disconnect", () => {
+
+        console.log(
+          `🔴 Client Disconnected: ${socket.id}`
+        );
+      });
+
     });
 
 

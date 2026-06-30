@@ -128,12 +128,15 @@ async function sendTransactionDebit(userId, amount) {
 
   const io = getIO();
 
-  io.emit("notification", {
+  io.to(`user:${userId}`).emit(
+  "notification",
+  {
     type: "TRANSACTION_DEBIT",
     userId,
     message,
     timestamp: new Date()
-  });
+  }
+);
 
   console.log("🔔 Real-time notification emitted");
 
