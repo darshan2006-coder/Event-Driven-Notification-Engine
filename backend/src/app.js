@@ -4,10 +4,14 @@ const helmet = require("helmet");
 require("dotenv").config();
 
 const app = express();
+const preferenceRoutes = require("./routes/preferenceRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
 
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
+app.use( "/api/preferences",preferenceRoutes);
+app.use("/api/analytics", analyticsRoutes );
 
 app.get("/", (req, res) => {
   res.json({
