@@ -1,0 +1,64 @@
+
+
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: notification-postgres
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: notification_engine
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: notification-rabbitmq
+
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+
+  backend:
+    build: .
+
+    container_name: notification-backend
+
+    ports:
+      - "5000:5000"
+
+    env_file:
+      - .env.docker
+
+    depends_on:
+      - postgres
+      - rabbitmq
+
+
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: notification-frontend
+
+    ports:
+      - "5173:5173"
+
+    depends_on:
+      - backend
+
+
+volumes:
+  postgres_data:

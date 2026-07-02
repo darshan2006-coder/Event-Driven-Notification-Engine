@@ -75,10 +75,10 @@ async function startServer() {
   } catch (error) {
 
     console.error(
-      "❌ Database Connection Failed"
+      "❌ Server Startup Failed"
     );
 
-    console.error(error.message);
+    console.error(error);
   }
 }
 

@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 
 const USER_ID =
-  "3c92ee82-81f9-45a1-b1c0-e8863c04731e";
+  "a232756f-d6f7-4f25-995e-eba1c664a210";
 
 export const socket = io(
   "http://localhost:5000",

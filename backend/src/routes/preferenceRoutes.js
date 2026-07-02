@@ -5,7 +5,7 @@ const { UserPreference } = require("../models");
 const router = express.Router();
 
 const USER_ID =
-  "3c92ee82-81f9-45a1-b1c0-e8863c04731e";
+  "a232756f-d6f7-4f25-995e-eba1c664a210";
 
 router.get("/", async (req, res) => {
 
