@@ -6,12 +6,16 @@ require("dotenv").config();
 const app = express();
 const preferenceRoutes = require("./routes/preferenceRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
+const healthRoutes =
+  require("./routes/healthRoutes");
+
 
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
 app.use( "/api/preferences",preferenceRoutes);
 app.use("/api/analytics", analyticsRoutes );
+app.use( "/api/health", healthRoutes );
 
 app.get("/", (req, res) => {
   res.json({
