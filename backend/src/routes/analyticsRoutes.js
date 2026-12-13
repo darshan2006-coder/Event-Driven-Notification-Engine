@@ -22,7 +22,7 @@ router.get("/", async (req, res) => {
   const pushCount =
     notifications.filter(
       n => n.channel === "PUSH"
-    ).length;
+    ).length; 
 
   const successCount =
     notifications.filter(
